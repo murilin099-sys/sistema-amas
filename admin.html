@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMAS – Painel Administrativo</title>
+  <link rel="stylesheet" href="css/admin.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">A</div>
+    <div>
+      <span class="sidebar-logo-text">AMAS</span>
+      <span class="sidebar-logo-sub">Admin</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-group-label">Principal</div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><span class="icon">📊</span> Dashboard</div>
+    <div class="nav-group-label">Gestão</div>
+    <div class="nav-item" onclick="showPage('associados')"><span class="icon">👥</span> Associados</div>
+    <div class="nav-item" onclick="showPage('cadastrar')"><span class="icon">➕</span> Novo Associado</div>
+    <div class="nav-item" onclick="showPage('financeiro')"><span class="icon">💰</span> Financeiro</div>
+    <div class="nav-item" onclick="showPage('solicitacoes')"><span class="icon">📬</span> Solicitações</div>
+    <div class="nav-group-label">Relatórios</div>
+    <div class="nav-item" onclick="showPage('relatorios')"><span class="icon">📈</span> Relatórios</div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">👨‍💼</div>
+      <div class="sidebar-user-info">
+        <p>Administrador</p>
+        <span>AMAS Sistema</span>
+      </div>
+    </div>
+    <button class="btn-sair" onclick="sair()">🚪 Sair</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <h1 id="pageTitle">Dashboard</h1>
+    <div class="topbar-actions">
+      <button class="btn-theme" id="themeBtn">🌙</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="panel-page active" id="page-dashboard">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+        <div class="card">
+          <div class="card-header"><span class="card-title">📊 Situação dos Associados</span></div>
+          <div class="chart-container"><canvas id="chartPizza"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">📅 Contribuições Mensais</span></div>
+          <div class="chart-container"><canvas id="chartBarras"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ASSOCIADOS -->
+    <div class="panel-page" id="page-associados">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Lista de Associados</span>
+          <button class="btn btn-primary btn-sm" onclick="showPage('cadastrar')">+ Novo</button>
+        </div>
+        <div class="search-bar">
+          <div class="form-group" style="flex:1">
+            <input type="text" id="searchCPF" placeholder="🔍 Buscar por CPF ou nome..." oninput="buscarAssociado()">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Matrícula</th><th>Nome</th><th>CPF</th><th>Status</th><th>Entrada</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="tabelaAssociados"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CADASTRAR -->
+    <div class="panel-page" id="page-cadastrar">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Cadastrar Novo Associado</span></div>
+        <div id="alertCadastro"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Nome completo *</label><input type="text" id="c-nome"></div>
+          <div class="form-group"><label>CPF *</label><input type="text" id="c-cpf" maxlength="14" placeholder="000.000.000-00"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Data de nascimento *</label><input type="date" id="c-nasc"></div>
+          <div class="form-group"><label>Telefone *</label><input type="tel" id="c-tel"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>E-mail *</label><input type="email" id="c-email"></div>
+          <div class="form-group"><label>Profissão *</label><input type="text" id="c-prof"></div>
+        </div>
+        <div class="form-full-row">
+          <div class="form-group"><label>Endereço *</label><input type="text" id="c-end"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Status</label>
+            <select id="c-status">
+              <option value="Regular">Regular</option>
+              <option value="Pendente">Pendente</option>
+              <option value="Em análise">Em análise</option>
+              <option value="Inadimplente">Inadimplente</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Senha inicial *</label><input type="text" id="c-senha" placeholder="Senha para primeiro acesso"></div>
+        </div>
+        <div style="margin-top:1rem">
+          <button class="btn btn-primary" onclick="cadastrarAssociado()">✅ Cadastrar Associado</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINANCEIRO -->
+    <div class="panel-page" id="page-financeiro">
+      <div class="card">
+        <div class="card-header"><span class="card-title">💰 Controle de Contribuições</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Associado</th><th>Mês</th><th>Valor</th><th>Status</th><th>Envio</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="tabelaContribuicoes"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOLICITAÇÕES -->
+    <div class="panel-page" id="page-solicitacoes">
+      <div class="card">
+        <div class="card-header"><span class="card-title">📬 Solicitações de Associação</span></div>
+        <div id="listaSolicitacoes"></div>
+      </div>
+    </div>
+
+    <!-- RELATÓRIOS -->
+    <div class="panel-page" id="page-relatorios">
+      <div class="stats-grid" id="relatorioStats"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">📋 Relatório Completo</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Matrícula</th><th>Nome</th><th>CPF</th><th>Status</th><th>Contribuições</th></tr>
+            </thead>
+            <tbody id="tabelaRelatorio"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL EDITAR ASSOCIADO -->
+<div class="modal-overlay" id="modalEditar">
+  <div class="modal">
+    <button class="modal-close-btn" onclick="closeModal('modalEditar')">✕</button>
+    <h3>Editar Associado</h3>
+    <input type="hidden" id="edit-id">
+    <div class="form-row">
+      <div class="form-group"><label>Nome</label><input type="text" id="edit-nome"></div>
+      <div class="form-group"><label>CPF</label><input type="text" id="edit-cpf" disabled></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Telefone</label><input type="text" id="edit-tel"></div>
+      <div class="form-group"><label>E-mail</label><input type="email" id="edit-email"></div>
+    </div>
+    <div class="form-full-row">
+      <div class="form-group"><label>Endereço</label><input type="text" id="edit-end"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Status</label>
+        <select id="edit-status">
+          <option>Regular</option><option>Pendente</option>
+          <option>Em análise</option><option>Inadimplente</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Profissão</label><input type="text" id="edit-prof"></div>
+    </div>
+    <div style="margin-top:1rem;display:flex;gap:.8rem">
+      <button class="btn btn-primary" onclick="salvarEdicao()">💾 Salvar</button>
+      <button class="btn btn-outline" onclick="closeModal('modalEditar')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REVISÃO COMPROVANTE -->
+<div class="modal-overlay" id="modalRevisao">
+  <div class="modal">
+    <button class="modal-close-btn" onclick="closeModal('modalRevisao')">✕</button>
+    <h3>Analisar Comprovante</h3>
+    <div id="revisaoInfo" style="margin-bottom:1rem;padding:1rem;background:var(--surface2);border-radius:10px;font-size:.88rem;color:var(--text2)"></div>
+    <div class="form-group" style="margin-bottom:1rem">
+      <label>Mensagem para o associado (obrigatório para revisão/rejeição)</label>
+      <textarea id="revisaoMsg" placeholder="Ex: O comprovante está ilegível. Favor reenviar."></textarea>
+    </div>
+    <input type="hidden" id="revisaoContribId">
+    <div style="display:flex;gap:.8rem;flex-wrap:wrap">
+      <button class="btn btn-success btn-sm" onclick="atualizarContrib('Aprovado')">✅ Aprovar</button>
+      <button class="btn btn-warning btn-sm" onclick="atualizarContrib('Revisão solicitada')">🔄 Revisão</button>
+      <button class="btn btn-danger btn-sm" onclick="atualizarContrib('Recusado')">❌ Recusar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/admin.js"></script>
+</body>
+</html>

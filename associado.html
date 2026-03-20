@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMAS – Área do Associado</title>
+  <link rel="stylesheet" href="css/associado.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="topbar-logo-icon">A</div>
+    <h2>AMAS – Área do Associado</h2>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn-icon" id="themeBtn">🌙</button>
+    <button class="btn-sair" onclick="sair()">🚪 Sair</button>
+  </div>
+</div>
+
+<div class="tabs-bar">
+  <div class="tab-item active" onclick="showTab('inicio')">🏠 Início</div>
+  <div class="tab-item" onclick="showTab('dados')">👤 Meus Dados</div>
+  <div class="tab-item" onclick="showTab('contribuicao')">💳 Contribuição</div>
+  <div class="tab-item" onclick="showTab('historico')">📋 Histórico</div>
+</div>
+
+<div class="content">
+
+  <!-- INÍCIO -->
+  <div class="tab-page active" id="tab-inicio">
+    <div class="welcome-card">
+      <div>
+        <h2 id="welcomeName">Olá, Associado!</h2>
+        <p id="welcomeMatricula">Matrícula: —</p>
+      </div>
+      <div id="welcomeStatus"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem">
+      <div class="card" style="cursor:pointer" onclick="showTab('contribuicao')">
+        <div style="font-size:2rem;margin-bottom:.5rem">💳</div>
+        <div class="card-title">Enviar Comprovante</div>
+        <p style="font-size:.85rem;color:var(--text2)">Envie o comprovante do mês atual</p>
+      </div>
+      <div class="card" style="cursor:pointer" onclick="showTab('historico')">
+        <div style="font-size:2rem;margin-bottom:.5rem">📋</div>
+        <div class="card-title">Ver Histórico</div>
+        <p style="font-size:.85rem;color:var(--text2)">Acompanhe suas contribuições</p>
+      </div>
+    </div>
+
+    <div class="card" id="ultimaContrib">
+      <div class="card-title">Última contribuição</div>
+      <p style="color:var(--text3);font-size:.88rem">Nenhuma contribuição registrada.</p>
+    </div>
+  </div>
+
+  <!-- DADOS PESSOAIS -->
+  <div class="tab-page" id="tab-dados">
+    <div class="card">
+      <div class="card-title">👤 Meus Dados Pessoais</div>
+      <div class="info-grid" id="dadosPessoais"></div>
+      <div style="margin-top:1.2rem">
+        <button class="btn btn-primary" onclick="document.getElementById('modalSenha').classList.add('active')">🔑 Alterar Senha</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTRIBUIÇÃO -->
+  <div class="tab-page" id="tab-contribuicao">
+    <div class="card">
+      <div class="card-title">💳 Enviar Contribuição Mensal</div>
+      <div id="alertContrib"></div>
+      <div class="form-row2">
+        <div class="form-group">
+          <label>Mês de referência *</label>
+          <input type="month" id="contrib-mes">
+        </div>
+        <div class="form-group">
+          <label>Valor (R$) *</label>
+          <input type="number" id="contrib-valor" placeholder="50.00" min="0" step="0.01">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Comprovante (imagem ou PDF) *</label>
+        <div class="upload-area" onclick="document.getElementById('contrib-arquivo').click()">
+          <div style="font-size:2rem">📎</div>
+          <p id="arquivoLabel">Clique para selecionar arquivo</p>
+          <p style="font-size:.75rem">Aceito: JPG, PNG, PDF</p>
+        </div>
+        <input type="file" id="contrib-arquivo" accept="image/*,.pdf" style="display:none" onchange="onArquivoChange(this)">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="enviarContribuicao()">📤 Enviar comprovante</button>
+    </div>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div class="tab-page" id="tab-historico">
+    <div class="card">
+      <div class="card-title">📋 Histórico de Contribuições</div>
+      <div id="listaHistorico"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL TROCA DE SENHA (obrigatória no 1º login) -->
+<div class="modal-overlay" id="modalSenha">
+  <div class="modal">
+    <h3>🔑 Alterar Senha</h3>
+    <p id="senhaObs">Por segurança, escolha uma nova senha para sua conta.</p>
+    <div id="alertSenha"></div>
+    <div class="form-group">
+      <label>Senha atual</label>
+      <input type="password" id="senhaAtual" placeholder="••••••••">
+    </div>
+    <div class="form-group">
+      <label>Nova senha</label>
+      <input type="password" id="senhaNova" placeholder="••••••••">
+    </div>
+    <div class="form-group">
+      <label>Confirmar nova senha</label>
+      <input type="password" id="senhaConfirm" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="trocarSenha()">Salvar nova senha</button>
+    <div id="btnFecharSenha"></div>
+  </div>
+</div>
+
+<script src="js/associado.js"></script>
+</body>
+</html>

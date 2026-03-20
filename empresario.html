@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMAS – Portal Empresário</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+    :root {
+      --azul-principal:#1B1F55;--azul-medio:#4D53A0;
+      --bg:#f4f6fb;--surface:#fff;--surface2:#f0f2fa;
+      --text:#1B1F55;--text2:#4C4F75;--text3:#6C6E84;
+      --border:rgba(77,83,160,.15);--shadow:rgba(27,31,85,.10);
+      --accent:#131B80;--accent2:#4D53A0;
+      --input-bg:#f4f6fb;--badge-bg:rgba(77,83,160,.12);--card-bg:#fff;
+    }
+    [data-theme="dark"] {
+      --bg:#0d0f24;--surface:#181c42;--surface2:#1e234e;
+      --text:#e8eaf6;--text2:#9fa3cc;--text3:#6C6E84;
+      --border:rgba(77,83,160,.25);--shadow:rgba(0,0,0,.40);
+      --accent:#4D53A0;--accent2:#7b82d4;
+      --input-bg:#13163a;--badge-bg:rgba(77,83,160,.20);--card-bg:#181c42;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+
+    .topbar{background:var(--azul-principal);color:#fff;padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;}
+    .topbar-logo{display:flex;align-items:center;gap:10px;}
+    .logo-icon{width:36px;height:36px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:900;font-size:1.1rem;}
+    .topbar h2{font-family:'Playfair Display',serif;font-size:1.1rem;}
+    .topbar-right{display:flex;gap:10px;align-items:center;}
+    .btn-icon{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,.12);border:none;cursor:pointer;font-size:1rem;color:#fff;transition:background .15s;}
+    .btn-icon:hover{background:rgba(255,255,255,.2);}
+    .btn-sair{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:.4rem 1rem;color:#fff;font-family:'DM Sans',sans-serif;font-size:.85rem;cursor:pointer;}
+    .btn-sair:hover{background:rgba(255,0,0,.2);}
+
+    .hero-bar{background:linear-gradient(135deg,var(--azul-principal),var(--azul-medio));padding:3rem 2rem;text-align:center;color:#fff;}
+    .hero-bar h1{font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:.5rem;}
+    .hero-bar p{color:rgba(255,255,255,.75);font-size:.95rem;}
+
+    .content{max-width:700px;margin:0 auto;padding:2rem;flex:1;}
+
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:2rem;margin-bottom:1.5rem;box-shadow:0 2px 20px var(--shadow);}
+    .card-title{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:1.2rem;}
+
+    .search-area{display:flex;gap:.8rem;}
+    .search-input{flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:12px;padding:.85rem 1.1rem;font-family:'DM Sans',sans-serif;font-size:1rem;color:var(--text);outline:none;transition:border-color .2s;}
+    .search-input:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(77,83,160,.15);}
+    .btn-search{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:.85rem 1.5rem;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;transition:opacity .2s;}
+    .btn-search:hover{opacity:.88;}
+
+    .result-card{display:none;}
+    .result-card.show{display:block;}
+
+    .result-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;}
+    .result-header h3{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--text);}
+
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:.3rem .8rem;border-radius:50px;font-size:.82rem;font-weight:700;}
+    .badge-regular{background:#e8f5e9;color:#2e7d32;}
+    .badge-inadimplente{background:#fdecea;color:#c62828;}
+    .badge-pendente{background:#fff8e1;color:#f57f17;}
+    .badge-analise{background:#e3f2fd;color:#1565c0;}
+    [data-theme="dark"] .badge-regular{background:#1b3a1e;color:#81c784;}
+    [data-theme="dark"] .badge-inadimplente{background:#3b1212;color:#ef9a9a;}
+    [data-theme="dark"] .badge-pendente{background:#3b3000;color:#fff176;}
+    [data-theme="dark"] .badge-analise{background:#0d1f3b;color:#64b5f6;}
+
+    .info-row{display:flex;justify-content:space-between;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--border);font-size:.9rem;}
+    .info-row:last-child{border-bottom:none;}
+    .info-row span:first-child{color:var(--text3);font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+    .info-row span:last-child{font-weight:600;color:var(--text);}
+
+    .result-liberado{margin-top:1.2rem;border-radius:14px;padding:1.2rem 1.5rem;display:flex;align-items:center;gap:1rem;font-weight:700;font-size:1.05rem;}
+    .liberado-sim{background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7;}
+    .liberado-nao{background:#fdecea;color:#c62828;border:1px solid #ef9a9a;}
+    [data-theme="dark"] .liberado-sim{background:#1b3a1e;color:#81c784;border-color:#388e3c;}
+    [data-theme="dark"] .liberado-nao{background:#3b1212;color:#ef9a9a;border-color:#c62828;}
+
+    .consulta-meta{font-size:.78rem;color:var(--text3);margin-top:.8rem;text-align:right;}
+
+    .not-found{text-align:center;padding:2rem;color:var(--text3);}
+    .not-found p{font-size:.95rem;}
+
+    .historico-list{margin-top:1rem;}
+    .hist-item{padding:.6rem .8rem;border-radius:8px;background:var(--surface2);margin-bottom:.4rem;font-size:.82rem;color:var(--text2);display:flex;justify-content:space-between;}
+
+    footer{background:var(--azul-principal);color:rgba(255,255,255,.6);padding:1.5rem 2rem;text-align:center;font-size:.82rem;}
+    footer strong{color:#fff;}
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-icon">A</div>
+    <h2>AMAS – Portal Empresário</h2>
+  </div>
+  <div class="topbar-right">
+    <button class="btn-icon" id="themeBtn">🌙</button>
+    <button class="btn-sair" onclick="sair()">🚪 Sair</button>
+  </div>
+</div>
+
+<div class="hero-bar">
+  <h1>🏪 Consulta de Associados</h1>
+  <p>Verifique a situação de um associado AMAS para liberar benefícios</p>
+</div>
+
+<div class="content">
+  <div class="card">
+    <div class="card-title">🔍 Pesquisar por CPF</div>
+    <div class="search-area">
+      <input type="text" class="search-input" id="cpfInput" placeholder="000.000.000-00" maxlength="14">
+      <button class="btn-search" onclick="consultar()">Consultar</button>
+    </div>
+    <p style="font-size:.78rem;color:var(--text3);margin-top:.6rem">Digite o CPF do associado para verificar se está apto a receber benefícios.</p>
+  </div>
+
+  <div class="card result-card" id="resultCard"></div>
+
+  <div class="card">
+    <div class="card-title">📋 Histórico de Consultas</div>
+    <div class="historico-list" id="historicoList">
+      <p style="color:var(--text3);font-size:.88rem">Nenhuma consulta realizada nesta sessão.</p>
+    </div>
+  </div>
+</div>
+
+<footer><strong>AMAS</strong> – Associação Municipal de São Sebastião &nbsp;|&nbsp; Apenas consulta. Dados protegidos.</footer>
+
+<script>
+function checkAuth() {
+  const s = JSON.parse(localStorage.getItem('amas_sessao') || 'null');
+  if (!s || s.tipo !== 'empresario') { window.location.href = 'index.html'; }
+}
+
+function sair() { localStorage.removeItem('amas_sessao'); window.location.href = 'index.html'; }
+
+function initTheme() {
+  const t = localStorage.getItem('amas_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('amas_theme', next);
+  document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+function maskCPF(v) {
+  v = v.replace(/\D/g,'').slice(0,11);
+  v = v.replace(/(\d{3})(\d)/,'$1.$2');
+  v = v.replace(/(\d{3})(\d)/,'$1.$2');
+  v = v.replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  return v;
+}
+
+const input = document.getElementById('cpfInput');
+input.addEventListener('input', function() { this.value = maskCPF(this.value); });
+input.addEventListener('keydown', e => { if(e.key==='Enter') consultar(); });
+
+function badgeClass(s) {
+  const m = {Regular:'badge-regular',Inadimplente:'badge-inadimplente',Pendente:'badge-pendente','Em análise':'badge-analise'};
+  return m[s] || 'badge-pendente';
+}
+
+const historicoConsultas = [];
+
+function consultar() {
+  const cpf = document.getElementById('cpfInput').value.trim();
+  if (!cpf) { alert('Digite um CPF.'); return; }
+
+  const assoc = JSON.parse(localStorage.getItem('amas_associados') || '[]');
+  const encontrado = assoc.find(a => a.cpf === cpf);
+  const agora = new Date();
+  const dataHora = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR');
+  const card = document.getElementById('resultCard');
+
+  if (!encontrado) {
+    card.classList.add('show');
+    card.innerHTML = `
+      <div class="not-found">
+        <div style="font-size:3rem;margin-bottom:.8rem">🔍</div>
+        <p><strong>Associado não encontrado</strong></p>
+        <p style="margin-top:.4rem">CPF ${cpf} não está cadastrado no sistema AMAS.</p>
+        <p style="margin-top:.5rem;font-size:.78rem;color:var(--text3)">${dataHora}</p>
+      </div>`;
+    addHistorico(cpf, 'Não encontrado', dataHora);
+    return;
+  }
+
+  const liberado = encontrado.status === 'Regular';
+  const liberadoText = liberado ? '✅ Benefício liberado' : '❌ Benefício não liberado';
+  const liberadoClass = liberado ? 'liberado-sim' : 'liberado-nao';
+
+  card.classList.add('show');
+  card.innerHTML = `
+    <div class="result-header">
+      <h3>${encontrado.nome}</h3>
+      <span class="badge ${badgeClass(encontrado.status)}">${encontrado.status}</span>
+    </div>
+    <div>
+      <div class="info-row"><span>CPF</span><span>${encontrado.cpf}</span></div>
+      <div class="info-row"><span>Matrícula</span><span>${encontrado.matricula}</span></div>
+      <div class="info-row"><span>Situação</span><span>${encontrado.status}</span></div>
+    </div>
+    <div class="result-liberado ${liberadoClass}">
+      <span style="font-size:1.5rem">${liberado ? '✅' : '❌'}</span>
+      <span>${liberadoText}</span>
+    </div>
+    <p class="consulta-meta">Consulta realizada em: <strong>${dataHora}</strong></p>
+  `;
+
+  addHistorico(cpf, encontrado.status, dataHora);
+}
+
+function addHistorico(cpf, status, dt) {
+  historicoConsultas.unshift({ cpf, status, dt });
+  const el = document.getElementById('historicoList');
+  el.innerHTML = historicoConsultas.slice(0, 10).map(h => `
+    <div class="hist-item">
+      <span>CPF: ${h.cpf} — ${h.status}</span>
+      <span>${h.dt}</span>
+    </div>
+  `).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  checkAuth();
+  initTheme();
+  document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+});
+</script>
+</body>
+</html>
